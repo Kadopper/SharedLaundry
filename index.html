@@ -1,0 +1,2082 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Nortec e-vaskeri</title>
+<meta name="claude:search" content="Klikbar prototype af en vaskeri-app til et kollegium. Man kan booke vaske- og tørretider, dele en vask med andre og se forbrug og besparelser. Mobillayout i lyse, grønne farver.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&display=swap">
+<style>
+/* ========================================
+   1. COLOURS & VARIABLES
+======================================== */
+:root {
+  --bg: #FAF8F3;
+  --surf: #FFFFFF;
+  --ink: #343C35;
+  --mute: #7A8078;
+  --line: #E5E8DF;
+  /* Pine green */
+  --pine: #4F7360;
+  --pine-dark: #3F624F;
+  --pine-light: #E8F0E9;
+  /* Secondary colours */
+  --sage: #EDF3ED;
+  --amb: #F5EBD1;
+  --amb-dark: #665326;
+  --amb-line: #DCC995;
+  /* Status colours */
+  --occupied: #EDF3ED;
+  --disabled: #EFEEE8;
+  box-sizing: border-box;
+  padding-top: env(safe-area-inset-top, 0px);
+}
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+html, body {
+  height: 100%;
+}
+body {
+  background: linear-gradient(
+    145deg,
+    #F3EEE6,
+    #FBF8F3 50%,
+    #EEF3EF
+  );
+  color: var(--ink);
+  font-family: 'DM Sans', system-ui, sans-serif;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+/* ========================================
+   2. APP LAYOUT
+======================================== */
+#app {
+  width: 100%;
+  max-width: 430px;
+  height: 100%;
+  max-height: 900px;
+  background: var(--bg);
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 24px 80px rgba(54,43,37,.12);
+}
+@media (min-width: 500px) {
+  #app {
+    width: 393px;
+    height: min(852px, 96vh);
+    border-radius: 32px;
+    border: 1px solid var(--line);
+  }
+}
+/* ========================================
+   3. HEADER
+======================================== */
+header {
+  height: 64px;
+  padding: 0 14px;
+  display: flex;
+  align-items: center;
+  border-bottom: 1px solid var(--line);
+  background: rgba(250,248,243,.95);
+  flex-shrink: 0;
+  z-index: 3;
+}
+header .t {
+  flex: 1;
+  text-align: center;
+  font-size: 16px;
+  font-weight: 700;
+}
+header .logo {
+  color: var(--pine);
+  font-size: 18px;
+  letter-spacing: .12em;
+}
+.ib {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  font-size: 26px;
+  display: grid;
+  place-items: center;
+}
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  border: 0;
+  background: none;
+}
+button:focus-visible {
+  outline: 3px solid var(--pine);
+  outline-offset: 2px;
+}
+/* ========================================
+   4. MAIN CONTENT
+======================================== */
+main {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 20px 20px 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  scroll-behavior: smooth;
+}
+h1 {
+  font-size: 30px;
+  line-height: 1.12;
+  letter-spacing: -.02em;
+}
+h2 {
+  font-size: 17px;
+  font-weight: 700;
+}
+h3 {
+  font-size: 15px;
+  font-weight: 700;
+}
+p {
+  font-size: 14px;
+  color: var(--mute);
+  line-height: 1.4;
+}
+.eyebrow {
+  color: var(--pine);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .11em;
+  text-transform: uppercase;
+  margin-bottom: 5px;
+}
+/* ========================================
+   5. CARDS & BUTTONS
+======================================== */
+.card {
+  background: var(--surf);
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  box-shadow: 0 2px 10px rgba(90,60,40,.05);
+}
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.btn {
+  min-height: 50px;
+  width: 100%;
+  border-radius: 14px;
+  background: var(--pine);
+  color: white;
+  font-size: 15px;
+  font-weight: 700;
+  padding: 0 18px;
+}
+.btn:hover {
+  background: var(--pine-dark);
+}
+.btn.o {
+  background: transparent;
+  color: var(--pine);
+  border: 2px solid var(--pine);
+}
+.btn.s {
+  width: auto;
+  min-height: 42px;
+  font-size: 14px;
+  padding: 0 16px;
+}
+.btn:disabled {
+  background: var(--disabled);
+  color: var(--mute);
+  border-color: transparent;
+  cursor: default;
+}
+.chip {
+  font-size: 12px;
+  font-weight: 700;
+  padding: 5px 10px;
+  border-radius: 99px;
+  background: var(--pine-light);
+  color: var(--pine-dark);
+  white-space: nowrap;
+}
+.chip.w {
+  background: var(--amb);
+  color: var(--amb-dark);
+}
+.save {
+  background: var(--pine-light);
+  color: var(--pine-dark);
+  border-radius: 14px;
+  padding: 12px 14px;
+  font-size: 14px;
+  line-height: 1.4;
+}
+/* ========================================
+   6. HOME SCREEN
+======================================== */
+.welcome {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.location {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--pine-light);
+  color: var(--pine);
+  border-radius: 99px;
+  padding: 7px 10px;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.location svg {
+  width: 14px;
+  height: 14px;
+}
+.home-book {
+  position: sticky;
+  bottom: -1px;
+  z-index: 2;
+  margin-top: auto;
+  padding: 12px 0 2px;
+  background: linear-gradient(
+    180deg,
+    rgba(250,248,243,0),
+    var(--bg) 28%
+  );
+}
+.home-book .btn {
+  min-height: 62px;
+  border-radius: 18px;
+  font-size: 17px;
+  box-shadow: 0 8px 22px rgba(79,115,96,.20);
+}
+/* ========================================
+   7. RESERVATION FILTERS
+======================================== */
+.filter-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  background: var(--surf);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  padding: 14px;
+  box-shadow: 0 2px 10px rgba(90,60,40,.04);
+}
+.filter-label {
+  font-size: 12px;
+  color: var(--mute);
+  font-weight: 700;
+}
+.seg {
+  display: flex;
+  gap: 6px;
+  background: var(--disabled);
+  padding: 4px;
+  border-radius: 14px;
+}
+.seg button {
+  flex: 1;
+  min-height: 42px;
+  border-radius: 11px;
+  font-size: 14px;
+  color: var(--mute);
+}
+.seg button.on {
+  background: white;
+  color: var(--ink);
+  font-weight: 700;
+  box-shadow: 0 1px 4px rgba(0,0,0,.12);
+}
+/* ========================================
+   8. DAYS & TIME SLOTS
+======================================== */
+.days {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 2px 0 6px;
+  scrollbar-width: none;
+}
+.days::-webkit-scrollbar {
+  display: none;
+}
+.day {
+  flex: 0 0 58px;
+  min-height: 68px;
+  border-radius: 16px;
+  background: white;
+  border: 1.5px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  font-size: 12px;
+  color: var(--mute);
+}
+.day b {
+  font-size: 21px;
+  color: var(--ink);
+}
+.day.on {
+  background: var(--pine);
+  border-color: var(--pine);
+  color: #E8F0E9;
+}
+.day.on b {
+  color: white;
+}
+.slots {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.slot {
+  min-height: 70px;
+  border-radius: 18px;
+  padding: 10px 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 3px;
+  border: 1.5px solid var(--line);
+  background: white;
+  font-weight: 700;
+  font-size: 15px;
+  text-align: left;
+}
+.slot small {
+  font-size: 12px;
+  font-weight: 700;
+}
+.slot.fri small {
+  color: var(--pine);
+}
+.slot.del {
+  background: var(--amb);
+  border-color: var(--amb-line);
+  color: var(--amb-dark);
+}
+.slot.opt {
+  background: var(--occupied);
+  border-color: transparent;
+  color: var(--mute);
+}
+.slot.min {
+  background: var(--pine);
+  border-color: var(--pine);
+  color: white;
+}
+.slot.max {
+  background: var(--disabled);
+  color: var(--mute);
+}
+.legend {
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+  font-size: 12px;
+  color: var(--mute);
+}
+.legend i {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  margin-right: 5px;
+}
+/* ========================================
+   9. FRIENDS
+======================================== */
+.friends {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  overflow-x: auto;
+  padding: 2px 0 4px;
+  scrollbar-width: none;
+}
+.friends::-webkit-scrollbar {
+  display: none;
+}
+.friend {
+  flex: 0 0 58px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+/* All friend icons have the same colour */
+.avatar {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--pine-light);
+  color: var(--pine-dark);
+  font-size: 14px;
+  font-weight: 700;
+}
+.friend small {
+  max-width: 58px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 11px;
+  color: var(--mute);
+}
+.add-friend {
+  flex: 0 0 58px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  color: var(--pine);
+}
+.add-friend i {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 1.5px dashed var(--pine);
+  display: grid;
+  place-items: center;
+  font-size: 25px;
+  font-style: normal;
+}
+.friend-form {
+  display: flex;
+  gap: 8px;
+}
+.friend-form input {
+  min-width: 0;
+  flex: 1;
+  height: 46px;
+  border: 1.5px solid var(--line);
+  border-radius: 12px;
+  background: var(--bg);
+  padding: 0 13px;
+  font: inherit;
+  font-size: 14px;
+  color: var(--ink);
+}
+/* ========================================
+   10. EFFECT & STATISTICS
+======================================== */
+.tiles {
+  display: flex;
+  gap: 8px;
+}
+.tile {
+  flex: 1;
+  border-radius: 16px;
+  background: var(--pine-light);
+  padding: 12px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.tile b {
+  font-size: 19px;
+  color: var(--pine-dark);
+  letter-spacing: -.02em;
+}
+.tile small {
+  font-size: 12px;
+  color: var(--mute);
+}
+.tile.g {
+  background: #E6EFE9;
+}
+.tile.a {
+  background: var(--amb);
+}
+.tile.a b {
+  color: var(--amb-dark);
+}
+.bar {
+  height: 10px;
+  border-radius: 99px;
+  background: var(--disabled);
+  overflow: hidden;
+}
+.bar i {
+  display: block;
+  height: 100%;
+  background: var(--pine);
+  border-radius: 99px;
+}
+/* ========================================
+   11. DETAILS & PARTICIPATION
+======================================== */
+.seats {
+  display: flex;
+  gap: 5px;
+}
+.seats i {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 2px solid var(--pine);
+}
+.seats i.f {
+  background: var(--pine);
+}
+.dock {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 8px;
+}
+.step {
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  border: 1.5px solid var(--line);
+  background: white;
+  font-size: 24px;
+}
+/* ========================================
+   12. TOGGLE SWITCH
+======================================== */
+.sw {
+  width: 54px;
+  height: 32px;
+  border-radius: 99px;
+  background: var(--disabled);
+  position: relative;
+  flex: none;
+  transition: background .2s;
+}
+.sw::after {
+  content: "";
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: white;
+  box-shadow: 0 1px 3px rgba(0,0,0,.2);
+  transition: transform .2s;
+}
+.sw.on {
+  background: var(--pine);
+}
+.sw.on::after {
+  transform: translateX(22px);
+}
+/* ========================================
+   13. OPTIONS
+======================================== */
+.opts {
+  display: flex;
+  gap: 8px;
+}
+.opts button {
+  flex: 1;
+  min-height: 46px;
+  border-radius: 12px;
+  border: 1.5px solid var(--line);
+  background: white;
+  font-size: 14px;
+}
+.opts button.on {
+  border-color: var(--pine);
+  background: var(--pine-light);
+  color: var(--pine-dark);
+  font-weight: 700;
+}
+/* ========================================
+   14. BOTTOM NAVIGATION
+======================================== */
+nav {
+  display: flex;
+  gap: 2px;
+  background: white;
+  border-top: 1px solid var(--line);
+  padding: 7px 6px max(10px, env(safe-area-inset-bottom));
+  flex-shrink: 0;
+  z-index: 4;
+}
+nav button {
+  flex: 1;
+  min-width: 0;
+  min-height: 54px;
+  padding: 6px 2px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  border-radius: 12px;
+  color: var(--mute);
+  font-size: 11px;
+  font-weight: 500;
+}
+nav button.on {
+  background: var(--pine-light);
+  color: var(--pine-dark);
+  font-weight: 700;
+}
+nav button.on svg {
+  stroke: var(--pine-dark);
+}
+/* ========================================
+   15. MODAL & NOTIFICATIONS
+======================================== */
+.scrim {
+  position: absolute;
+  inset: 0;
+  background: rgba(5,20,18,.5);
+  z-index: 8;
+}
+.sheet {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 9;
+  background: var(--bg);
+  border-radius: 26px 26px 0 0;
+  padding: 10px 18px 22px;
+  max-height: 92%;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  animation: slideUp .25s ease-out;
+}
+.grab {
+  width: 40px;
+  height: 5px;
+  border-radius: 3px;
+  background: var(--line);
+  align-self: center;
+}
+.toast {
+  position: absolute;
+  left: 18px;
+  right: 18px;
+  bottom: 92px;
+  background: var(--ink);
+  color: white;
+  border-radius: 14px;
+  padding: 14px 16px;
+  font-size: 14px;
+  font-weight: 500;
+  text-align: center;
+  z-index: 20;
+}
+@keyframes slideUp {
+  from {
+    transform: translateY(24px);
+    opacity: 0;
+  }
+}
+@media (max-width: 370px) {
+  main {
+    padding-left: 14px;
+    padding-right: 14px;
+  }
+  .location {
+    display: none;
+  }
+  nav button {
+    font-size: 10px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+/* ========================================
+   1. CONSTANTS & DATA
+======================================== */
+const $ = selector => document.querySelector(selector);
+const TIMES = [
+  '07:00–09:00',
+  '09:00–11:00',
+  '11:00–13:00',
+  '13:00–15:00',
+  '15:00–17:00',
+  '17:00–19:00',
+  '19:00–21:00'
+];
+const WD = [
+  'søndag', 'mandag', 'tirsdag',
+  'onsdag', 'torsdag', 'fredag', 'lørdag'
+];
+const MO = [
+  'jan', 'feb', 'mar', 'apr', 'maj', 'jun',
+  'jul', 'aug', 'sep', 'okt', 'nov', 'dec'
+];
+const DAYS = Array.from({length: 7}, (_, i) => {
+  const d = new Date();
+  d.setDate(d.getDate() + i);
+  return {
+    n: d.getDate(),
+    m: MO[d.getMonth()],
+    wd: WD[d.getDay()],
+    lab: i === 0 ? 'I dag'
+      : i === 1 ? 'I morgen'
+      : WD[d.getDay()]
+  };
+});
+const KN = kind =>
+  kind === 'wash' ? 'Vaskemaskine' : 'Tørretumbler';
+const SCOPE = {
+  Venner: 'Venner',
+  Bygning: 'Bygning C',
+  Alle: 'Hele kollegiet'
+};
+const format = n => n.toFixed(2).replace('.', ',');
+const format1 = n => n.toFixed(1).replace('.', ',');
+const when = (d, s, m) =>
+  DAYS[d].lab + ' ' + TIMES[s].slice(0, 5) +
+  (m ? ' · Maskine ' + m : '');
+/* ========================================
+   2. APP STATE
+======================================== */
+const S = {
+  screen: 'home',
+  kind: 'wash',
+  day: 0,
+  slot: [1, 5],
+  sheet: false,
+  frac: 1,
+  open: false,
+  scope: 'Bygning',
+  cap: 3,
+  post: null,
+  help: false,
+  toast: '',
+  usage: 11.5,
+  saved: 46,
+  loads: 2,
+  bookings: [
+    {
+      id: 1,
+      kind: 'wash',
+      day: 0,
+      slot: 5,
+      machine: 1,
+      shared: true,
+      people: 2
+    }
+  ],
+  posts: [
+    {
+      id: 1,
+      title: 'Hvidt tøj',
+      host: 'Mette',
+      day: 0,
+      slot: 6,
+      m: 3,
+      kind: 'wash',
+      scope: 'Bygning C',
+      cap: 4,
+      taken: 2,
+      req: false
+    },
+    {
+      id: 2,
+      title: 'Håndklæder',
+      host: 'Jonas',
+      day: 1,
+      slot: 3,
+      m: 1,
+      kind: 'wash',
+      scope: 'Hele kollegiet',
+      cap: 3,
+      taken: 1,
+      req: false
+    },
+    {
+      id: 3,
+      title: 'Farvet tøj',
+      host: 'Sofie',
+      day: 2,
+      slot: 4,
+      m: 2,
+      kind: 'wash',
+      scope: 'Venner',
+      cap: 3,
+      taken: 1,
+      req: false
+    }
+  ],
+  friends: ['Mette', 'Jonas', 'Sofie'],
+  addFriend: false,
+  joined: [],
+  incoming: [],
+  hist: [
+    ['28. okt · Vaskemaskine 2', 23],
+    ['30. okt · Delvask med Mette', 11.5]
+  ]
+};
+/* ========================================
+   3. HELPER FUNCTIONS
+======================================== */
+const left = () => Math.max(0, 2 - S.bookings.length);
+const price = post =>
+  format(23 / (post.taken + 1));
+const seats = post =>
+  '<div class="seats">' +
+  Array.from({length: post.cap}, (_, i) =>
+    '<i class="' + (i < post.taken ? 'f' : '') + '"></i>'
+  ).join('') +
+  '</div>';
+const esc = text =>
+  String(text).replace(/[&<>"']/g, char => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;'
+  })[char]);
+function freeSlot(kind) {
+  if (!left()) return null;
+  for (let d = 0; d < 7; d++) {
+    for (let i = 0; i < 7; i++) {
+      const occupied = ((d * 3 + i * 5 +
+        (kind === 'dry' ? 2 : 0)) % 7) < 3;
+      if (occupied) continue;
+      if (S.bookings.some(b =>
+        b.kind === kind && b.day === d && b.slot === i
+      )) continue;
+      if (S.posts.some(p =>
+        p.kind === kind &&
+        p.day === d &&
+        p.slot === i &&
+        p.taken < p.cap
+      )) continue;
+      return [d, i];
+    }
+  }
+  return null;
+}
+function say(message) {
+  S.toast = message;
+  draw();
+  clearTimeout(say.timer);
+  say.timer = setTimeout(() => {
+    S.toast = '';
+    draw();
+  }, 2400);
+}
+function go(screen) {
+  S.screen = screen;
+  S.sheet = false;
+  draw();
+  $('main').scrollTop = 0;
+}
+/* ========================================
+   4. SHARED COMPONENTS
+======================================== */
+function tiles() {
+  return `
+    <div class="tiles">
+      <div class="tile g">
+        <b>${Math.round(S.loads * 50)} L</b>
+        <small>Vand sparet</small>
+      </div>
+      <div class="tile">
+        <b>${Math.round(S.loads * 23)} kr</b>
+        <small>Sparet</small>
+      </div>
+      <div class="tile a">
+        <b>${format1(S.loads * .4)} kg</b>
+        <small>CO₂ sparet</small>
+      </div>
+    </div>
+  `;
+}
+function postCard(post) {
+  const full = post.taken >= post.cap;
+  return `
+    <div class="card">
+      <div class="row">
+        <h2>${esc(post.title)}</h2>
+        <span class="chip w">
+          ${post.taken} af ${post.cap}
+        </span>
+      </div>
+      <p>
+        ${esc(post.host)} ·
+        ${when(post.day, post.slot, post.m)}
+      </p>
+      ${seats(post)}
+      <div class="row">
+        <div>
+          <h3>${price(post)} kr</h3>
+          <p style="font-size:12px">
+            pr. person · ${post.scope}
+          </p>
+        </div>
+        <button class="btn s o"
+          data-a="detail"
+          data-v="${post.id}">
+          ${full ? 'Se vask' : 'Se og hop med'}
+        </button>
+      </div>
+    </div>
+  `;
+}
+function optionButtons(values, key) {
+  return `
+    <div class="opts">
+      ${values.map(value => `
+        <button
+          class="${S[key] === value ? 'on' : ''}"
+          data-a="set"
+          data-k="${key}"
+          data-v="${value}">
+          ${value}
+        </button>
+      `).join('')}
+    </div>
+  `;
+}
+/* ========================================
+   5. NAVIGATION
+======================================== */
+const TITLES = {
+  home: 'nortec',
+  vask: 'Vaskeri',
+  reserve: 'Reservér',
+  bookings: 'Mine reservationer',
+  shared: 'Fælles vask',
+  detail: 'Fælles vask',
+  create: 'Del en vask',
+  forbrug: 'Forbrug'
+};
+const BACK = {
+  detail: 'shared',
+  create: 'shared'
+};
+const TAB = {
+  home: 'home',
+  vask: 'vask',
+  reserve: 'res',
+  bookings: 'res',
+  shared: 'sh',
+  detail: 'sh',
+  create: 'sh',
+  forbrug: 'fb'
+};
+const ICON = {
+  home: '<path d="M3 11l9-8 9 8v10H3z"/>',
+  vask:
+    '<rect x="4" y="2" width="16" height="20" rx="3"/>' +
+    '<circle cx="12" cy="14" r="4"/>',
+  res:
+    '<rect x="3" y="4" width="18" height="17" rx="3"/>' +
+    '<path d="M3 9h18M8 2v4M16 2v4"/>',
+  sh:
+    '<circle cx="9" cy="8" r="3"/>' +
+    '<circle cx="17" cy="9" r="2.5"/>' +
+    '<path d="M3 20c0-4 3-6 6-6s6 2 6 6M15 14c3 0 6 1.5 6 5"/>',
+  fb:
+    '<path d="M6 2h9l4 4v16H6z"/>' +
+    '<path d="M9 11h7M9 15h7"/>'
+};
+function navigation() {
+  const items = [
+    ['home', 'Hjem', 'home'],
+    ['vask', 'Vaskeri', 'vask'],
+    ['reserve', 'Book tid', 'res'],
+    ['shared', 'Fælles', 'sh'],
+    ['forbrug', 'Forbrug', 'fb']
+  ];
+  return `
+    <nav aria-label="Primær navigation">
+      ${items.map(item => `
+        <button
+          class="${TAB[S.screen] === item[2] ? 'on' : ''}"
+          data-a="go"
+          data-v="${item[0]}">
+          <svg
+            width="24"
+            height="24"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round">
+            ${ICON[item[2]]}
+          </svg>
+          ${item[1]}
+        </button>
+      `).join('')}
+    </nav>
+  `;
+}
+/* ========================================
+   6. HOME SCREEN
+======================================== */
+function homeScreen() {
+  const L = left();
+  return `
+    <div class="welcome">
+      <div>
+        <p class="eyebrow">
+          ${DAYS[0].wd} d. ${DAYS[0].n}. ${DAYS[0].m}
+        </p>
+        <h1>Goddag, Lars</h1>
+      </div>
+      <span class="location">
+        <svg viewBox="0 0 24 24" fill="none"
+          stroke="currentColor" stroke-width="2">
+          <path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/>
+          <circle cx="12" cy="10" r="2.5"/>
+        </svg>
+        Storvask
+      </span>
+    </div>
+    ${S.incoming.length ? `
+      <div class="card">
+        <h2>Anmodninger</h2>
+        ${requestRows()}
+      </div>
+    ` : ''}
+    <div class="section-head">
+      <div>
+        <h2>Dine reservationer</h2>
+        <p>${L} reservationer tilbage</p>
+      </div>
+      <span class="chip">
+        ${S.bookings.length} af 2
+      </span>
+    </div>
+    ${S.bookings.length ? S.bookings.map(b => `
+      <div class="card">
+        <div class="row">
+          <h2>${KN(b.kind)} ${b.machine}</h2>
+          <span class="chip ${b.shared ? '' : 'w'}">
+            ${b.shared ? 'Delt · ' + b.people + ' med' : 'Ikke delt'}
+          </span>
+        </div>
+        <p>${when(b.day, b.slot)}</p>
+        <div class="row">
+          <button class="btn s o"
+            style="flex:1"
+            data-a="cancel"
+            data-v="${b.id}">
+            Aflys
+          </button>
+          <button class="btn s"
+            style="flex:1"
+            data-a="bshare"
+            data-v="${b.id}">
+            ${b.shared ? 'Luk deling' : 'Åbn for deling'}
+          </button>
+        </div>
+      </div>
+    `).join('') : `
+      <div class="card">
+        <p>
+          Ingen reservationer endnu.
+          Book en tid herunder.
+        </p>
+      </div>
+    `}
+    <p style="text-align:center;font-size:12px">
+      Sparet ved at dele:
+      ${Math.round(S.loads * 50)} L vand ·
+      ${Math.round(S.loads * 23)} kr ·
+      ${format1(S.loads * .4)} kg CO₂
+    </p>
+    <div class="home-book">
+      <button class="btn"
+        data-a="go"
+        data-v="reserve">
+        Book en tid
+      </button>
+    </div>
+  `;
+}
+/* ========================================
+   7. RESERVATION SCREEN
+======================================== */
+function reserveScreen() {
+  const L = left();
+  const kind = S.kind;
+  const day = S.day;
+  return `
+    <div class="filter-panel">
+      <div>
+        <p class="filter-label">VÆLG MASKINE</p>
+        <div class="seg" style="margin-top:7px">
+          <button
+            class="${kind === 'wash' ? 'on' : ''}"
+            data-a="kind"
+            data-v="wash">
+            Vaskemaskine
+          </button>
+          <button
+            class="${kind === 'dry' ? 'on' : ''}"
+            data-a="kind"
+            data-v="dry">
+            Tørretumbler
+          </button>
+        </div>
+      </div>
+      <div>
+        <p class="filter-label">VÆLG DAG</p>
+        <div class="days" style="margin-top:7px">
+          ${DAYS.map((d, i) => `
+            <button
+              class="day ${day === i ? 'on' : ''}"
+              data-a="day"
+              data-v="${i}">
+              <span>${d.wd.slice(0,3)}</span>
+              <b>${d.n}</b>
+            </button>
+          `).join('')}
+        </div>
+      </div>
+    </div>
+    <div class="reserve-summary">
+      <div>
+        <p class="eyebrow">LEDIGE TIDER</p>
+        <h2>
+          ${DAYS[day].lab},
+          ${DAYS[day].n}. ${DAYS[day].m}
+        </h2>
+      </div>
+      <span class="chip">
+        ${L} af 2 tilbage
+      </span>
+    </div>
+    <div class="slots">
+      ${TIMES.map((time, i) => {
+        const mine = S.bookings.some(b =>
+          b.kind === kind &&
+          b.day === day &&
+          b.slot === i
+        );
+        const shared = S.posts.find(p =>
+          p.kind === kind &&
+          p.day === day &&
+          p.slot === i &&
+          p.taken < p.cap
+        );
+        const occupied =
+          ((day * 3 + i * 5 +
+          (kind === 'dry' ? 2 : 0)) % 7) < 3;
+        let css = 'fri';
+        let label = 'Ledig';
+        let action = 'pick';
+        if (mine) {
+          css = 'min';
+          label = 'Din tur';
+          action = 'go';
+        } else if (shared) {
+          css = 'del';
+          label = 'Delvask · ' + price(shared) + ' kr';
+          action = 'detail';
+        } else if (occupied) {
+          css = 'opt';
+          label = 'Optaget';
+          action = 'busy';
+        } else if (!L) {
+          css = 'max';
+          label = 'Maks. nået';
+          action = 'max';
+        }
+        return `
+          <button
+            class="slot ${css}"
+            data-a="${action}"
+            data-v="${shared ? shared.id : mine ? 'bookings' : i}">
+            <span>${time}</span>
+            <small>${label}</small>
+          </button>
+        `;
+      }).join('')}
+    </div>
+    <div class="legend">
+      <span>
+        <i style="background:white;border:1px solid var(--line)"></i>
+        Ledig
+      </span>
+      <span>
+        <i style="background:var(--amb)"></i>
+        Delvask
+      </span>
+      <span>
+        <i style="background:var(--occupied)"></i>
+        Optaget
+      </span>
+    </div>
+    <button class="btn o"
+      data-a="go"
+      data-v="bookings">
+      Se mine reservationer (${S.bookings.length})
+    </button>
+  `;
+}
+/* ========================================
+   8. SHARED WASH SCREEN
+======================================== */
+function sharedScreen() {
+  const com = 36 + S.loads * .4;
+  return `
+    <div class="card">
+      <h2>Din effekt ved at dele</h2>
+      ${tiles()}
+      <p>
+        Sammen har kollegiet sparet
+        ${format1(com)} af 50 kg CO₂ denne måned.
+      </p>
+      <div class="bar">
+        <i style="width:${Math.min(100, com / 50 * 100)}%"></i>
+      </div>
+    </div>
+    <div class="section-head">
+      <div>
+        <h2>Delevask med venner</h2>
+        <p>Invitér venner, du ofte vasker med</p>
+      </div>
+      <span class="chip">${S.friends.length}</span>
+    </div>
+    <div class="card">
+      <div class="friends">
+        ${S.friends.map(name => `
+          <div class="friend">
+            <span class="avatar">
+              ${esc(name).slice(0,2).toUpperCase()}
+            </span>
+            <small>${esc(name)}</small>
+          </div>
+        `).join('')}
+        <button class="add-friend" data-a="friendform">
+          <i>+</i>
+          Tilføj ven
+        </button>
+      </div>
+      ${S.addFriend ? `
+        <div class="friend-form">
+          <input
+            id="friend-name"
+            type="text"
+            maxlength="24"
+            placeholder="Navn eller e-mail"
+            aria-label="Navn eller e-mail">
+          <button class="btn s" data-a="addfriend">
+            Invitér
+          </button>
+        </div>
+      ` : ''}
+    </div>
+    <h2>Åbne vaske</h2>
+    ${S.posts.map(postCard).join('')}
+    <div class="dock">
+      <button class="btn"
+        data-a="go"
+        data-v="create">
+        Start en fælles vask
+      </button>
+    </div>
+  `;
+}
+/* ========================================
+   9. CREATE SHARED WASH
+======================================== */
+function createScreen() {
+  return `
+    <h1>Del din vask</h1>
+    <div class="card">
+      <h2>Hvornår?</h2>
+      <div class="opts">
+        ${[[0,6],[1,5],[4,4]].map(x => `
+          <button
+            class="${S.slot[0] === x[0] && S.slot[1] === x[1] ? 'on' : ''}"
+            data-a="cslot"
+            data-v="${x}">
+            ${DAYS[x[0]].lab.slice(0,5)}
+            <br>
+            ${TIMES[x[1]].slice(0,5)}
+          </button>
+        `).join('')}
+      </div>
+    </div>
+    <div class="card">
+      <h2>Hvem kan se opslaget?</h2>
+      ${optionButtons(['Venner','Bygning','Alle'], 'scope')}
+      <p>
+        Vælg en lille kreds, hvis du helst vasker
+        med folk, du kender.
+      </p>
+    </div>
+    <div class="card">
+      <h2>Max deltagere</h2>
+      <div class="row">
+        <button class="step" data-a="cap" data-v="-1">
+          −
+        </button>
+        <b style="font-size:26px">${S.cap}</b>
+        <button class="step" data-a="cap" data-v="1">
+          +
+        </button>
+      </div>
+      <div class="save">
+        Med ${S.cap} deltagere betaler I
+        ${format(23 / S.cap)} kr hver i stedet for 23 kr.
+      </div>
+    </div>
+    <div class="dock">
+      <button class="btn" data-a="publish">
+        Opslå vask
+      </button>
+    </div>
+  `;
+}
+/* ========================================
+   10. SHARED WASH DETAILS
+======================================== */
+function detailScreen() {
+  const post = S.posts.find(p => p.id === S.post) || S.posts[0];
+  const mine = post.host === 'Lars';
+  const count = mine ? post.taken : post.taken + 1;
+  const joined = S.joined.find(j => j.id === post.id);
+  const full = post.taken >= post.cap && !post.req;
+  const requests = S.incoming.filter(r => r.post === post.id);
+  return `
+    <div>
+      <h1>${esc(post.title)}</h1>
+      <p style="margin-top:4px">
+        ${mine ? 'Dig' : esc(post.host)} ·
+        ${when(post.day, post.slot, post.m)}
+      </p>
+    </div>
+    <div class="card">
+      <div class="row">
+        <h2>Hvem er med</h2>
+        <span class="chip w">
+          ${post.taken} af ${post.cap}
+        </span>
+      </div>
+      ${seats(post)}
+      <p>
+        ${mine ? 'Dig' : esc(post.host)}
+        ${post.taken > 1 ? ' og ' + (post.taken - 1) + ' mere' : ''}
+        · ${post.scope}
+      </p>
+    </div>
+    ${requests.length ? `
+      <div class="card">
+        <h2>Anmodninger</h2>
+        ${requests.map(r => `
+          <div class="row">
+            <b>${esc(r.name)}</b>
+            <div style="display:flex;gap:8px">
+              <button class="btn s o"
+                data-a="dec"
+                data-v="${r.id}">
+                Afvis
+              </button>
+              <button class="btn s"
+                data-a="acc"
+                data-v="${r.id}">
+                Godkend
+              </button>
+            </div>
+          </div>
+        `).join('')}
+      </div>
+    ` : ''}
+    <div class="card">
+      <h2>Prisen deles</h2>
+      <div class="row">
+        <p>Hel vask</p>
+        <b>23,00 kr</b>
+      </div>
+      <div class="row">
+        <p>Delt på ${count}</p>
+        <b>${format(23 / count)} kr</b>
+      </div>
+      <div class="save">
+        ${mine ? 'I sparer' : 'Du sparer'}
+        ${format(23 - 23 / count)} kr,
+        ${Math.round(50 * (1 - 1 / count))} L vand og
+        ${format1(.4 * (1 - 1 / count))} kg CO₂ på denne vask.
+      </div>
+    </div>
+    <div class="card">
+      <div class="row">
+        <div>
+          <h2>Jeg hænger tøjet op</h2>
+          <p>
+            Tag vasken ud og hæng den op,
+            så vasken bliver et lille møde.
+          </p>
+        </div>
+        <button
+          class="sw ${S.help ? 'on' : ''}"
+          data-a="help">
+        </button>
+      </div>
+    </div>
+    ${mine ? '' : `
+      <div class="dock">
+        <button
+          class="btn ${post.req ? 'o' : ''}"
+          data-a="req"
+          ${full ? 'disabled' : ''}>
+          ${post.req
+            ? joined && joined.ok
+              ? 'Du er med'
+              : 'Anmodning sendt'
+            : full
+              ? 'Vasken er fuld'
+              : 'Send anmodning'}
+        </button>
+        <p style="text-align:center;font-size:12px">
+          ${esc(post.host)} godkender, før du kommer med.
+        </p>
+      </div>
+    `}
+  `;
+}
+
+/* ========================================
+   11. BOOKINGS SCREEN
+======================================== */
+function bookingsScreen() {
+  const L = left();
+  return `
+    <p>
+      Du har <b>${L}</b> reservationer tilbage.
+    </p>
+    ${S.bookings.length ? S.bookings.map(b => `
+      <div class="card">
+        <div class="row">
+          <h2>${KN(b.kind)} ${b.machine}</h2>
+          <span class="chip ${b.shared ? '' : 'w'}">
+            ${b.shared ? 'Delt · ' + b.people + ' med' : 'Ikke delt'}
+          </span>
+        </div>
+        <p>${when(b.day, b.slot)}</p>
+        <div class="row">
+          <button class="btn s o"
+            style="flex:1"
+            data-a="cancel"
+            data-v="${b.id}">
+            Aflys
+          </button>
+          <button class="btn s"
+            style="flex:1"
+            data-a="bshare"
+            data-v="${b.id}">
+            ${b.shared ? 'Luk deling' : 'Åbn for deling'}
+          </button>
+        </div>
+      </div>
+    `).join('') : `
+      <div class="card">
+        <p>Ingen kommende reservationer.</p>
+        <button class="btn"
+          data-a="go"
+          data-v="reserve">
+          Reservér en tid
+        </button>
+      </div>
+    `}
+    ${S.joined.length ? `
+      <h2>Jeg er med i</h2>
+      ${S.joined.map(j => `
+        <div class="card">
+          <div class="row">
+            <h2>${esc(j.title)}</h2>
+            <span class="chip ${j.ok ? '' : 'w'}">
+              ${j.ok ? 'Accepteret' : 'Afventer'}
+            </span>
+          </div>
+          <p>${j.when} · ${j.price} kr</p>
+        </div>
+      `).join('')}
+    ` : ''}
+  `;
+}
+/* ========================================
+   12. LAUNDRY SCREEN
+======================================== */
+function laundryScreen() {
+  const machines = [
+    ['Vaskemaskine 1', 'Optaget', '8:11', '40° Normal', .8],
+    ['Vaskemaskine 2', 'Optaget', '8:18', '40° Normal', .78],
+    ['Vaskemaskine 3', 'Færdig', '✓', '70° Høj', 1],
+    ['Tørretumbler 4', 'Fri', '–', '', .04]
+  ];
+
+  return `
+    <style>
+      .dials {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+      }
+
+      .dial {
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 8px;
+        text-align: center;
+      }
+    </style>
+
+    <h2>Karen Blixens Boulevard 8 · Storvask</h2>
+
+    <div class="dials">
+      ${machines.map((m, i) => `
+        <button
+          class="dial"
+          data-a="mach"
+          data-v="${i}">
+          <span
+            class="ring"
+            style="
+              background: conic-gradient(
+                var(--pine) ${Math.round(m[4] * 360)}deg,
+                var(--disabled) 0
+              );
+              width: 150px;
+              height: 150px;
+              border-radius: 50%;
+              display: grid;
+              place-items: center;
+            ">
+            <span style="
+              width: 122px;
+              height: 122px;
+              border-radius: 50%;
+              background: white;
+              display: flex;
+              flex-direction: column;
+              align-items: center;
+              justify-content: center;
+              gap: 3px;
+            ">
+              <b style="font-size: 28px">${m[2]}</b>
+              <small>${m[3]}</small>
+              <em style="
+                font-style: normal;
+                font-size: 12px;
+                font-weight: 700;
+                color: var(--pine);
+              ">${m[1]}</em>
+            </span>
+          </span>
+
+          <h3>${m[0]}</h3>
+
+          ${i === 2
+            ? '<span class="chip">Delvask kl. 19:00</span>'
+            : ''}
+        </button>
+      `).join('')}
+    </div>
+
+    <p style="text-align: center">
+      Opdateret ${new Date().toTimeString().slice(0, 5)}
+    </p>
+  `;
+}
+
+
+/* ========================================
+   13. CONSUMPTION SCREEN
+======================================== */
+function consumptionScreen() {
+  return `
+    <div class="card">
+      <h2>Saldo</h2>
+      <div class="row">
+        <p>Nuværende saldo</p>
+        <b>0,00 kr</b>
+      </div>
+      <div class="row">
+        <p>Sidste periode</p>
+        <b>0,00 kr</b>
+      </div>
+      <div class="row">
+        <p>Denne periode</p>
+        <b>${format(S.usage)} kr</b>
+      </div>
+    </div>
+    <div class="save">
+      Du har sparet ${S.saved} kr og 4 maskinfyld vand
+      ved at dele vaske.
+    </div>
+    <h2>Seneste vaske</h2>
+    <div class="card">
+      ${S.hist.slice(-6).reverse().map(h => `
+        <div class="row">
+          <p>${esc(h[0])}</p>
+          <b>${format(h[1])} kr</b>
+        </div>
+      `).join('')}
+    </div>
+  `;
+}
+
+
+/* ========================================
+   14. REQUESTS
+======================================== */
+function requestRows() {
+  return S.incoming.map(r => `
+    <div class="row">
+      <p style="color:var(--ink)">
+        <b>${esc(r.name)}</b> vil med i din vask
+      </p>
+      <div style="display:flex;gap:8px">
+        <button class="btn s o"
+          data-a="dec"
+          data-v="${r.id}">
+          Afvis
+        </button>
+        <button class="btn s"
+          data-a="acc"
+          data-v="${r.id}">
+          Godkend
+        </button>
+      </div>
+    </div>
+  `).join('');
+
+  
+}
+
+/* ========================================
+   15. BOOKING MODAL
+======================================== */
+function bookingSheet() {
+  const [day, slot] = S.slot;
+  const price = 23 * S.frac;
+  const shared = S.frac < 1;
+  return `
+    <div class="scrim" data-a="close"></div>
+    <div class="sheet"
+      role="dialog"
+      aria-label="Bekræft reservation">
+      <div class="grab"></div>
+      <div>
+        <p>
+          ${KN(S.kind)} ·
+          ${DAYS[day].lab} ·
+          ${TIMES[slot]}
+        </p>
+        <h1 style="font-size:24px;margin-top:2px">
+          Hvor meget vasker du?
+        </h1>
+      </div>
+      <div class="opts">
+        ${[
+          ['Fuld maskine',1],
+          ['Halv',.5],
+          ['Tredjedel',1/3]
+        ].map(x => `
+          <button
+            class="${Math.abs(S.frac - x[1]) < .01 ? 'on' : ''}"
+            data-a="frac"
+            data-v="${x[1]}">
+            ${x[0]}
+          </button>
+        `).join('')}
+      </div>
+      ${shared ? `
+        <div class="card">
+          <div class="row">
+            <div>
+              <h2>Åbn for delevask</h2>
+              <p>Resten af maskinen kan deles med andre.</p>
+            </div>
+            <button
+              class="sw ${S.open ? 'on' : ''}"
+              data-a="open">
+            </button>
+          </div>
+          ${S.open ? `
+            <h3>Hvem kan hoppe med?</h3>
+            ${optionButtons(
+              ['Venner','Bygning','Alle'],
+              'scope'
+            )}
+          ` : ''}
+        </div>
+      ` : ''}
+      <div class="row">
+        <p>Din pris</p>
+        <b style="font-size:24px">
+          ${format(price)} kr
+        </b>
+      </div>
+      <button class="btn" data-a="book">
+        Book tiden
+      </button>
+    </div>
+  `;
+}
+/* ========================================
+   16. SCREEN RENDERING
+======================================== */
+const SCREENS = {
+  home: homeScreen,
+  vask: laundryScreen,
+  reserve: reserveScreen,
+  bookings: bookingsScreen,
+  shared: sharedScreen,
+  detail: detailScreen,
+  create: createScreen,
+  forbrug: consumptionScreen
+};
+function draw() {
+  const screen = S.screen;
+  const back = BACK[screen];
+  const oldScroll = $('main')
+    ? $('main').scrollTop
+    : 0;
+  $('#app').innerHTML = `
+    <header>
+      ${back ? `
+        <button
+          class="ib"
+          data-a="go"
+          data-v="${back}"
+          aria-label="Tilbage">
+          ‹
+        </button>
+      ` : '<span style="width:44px"></span>'}
+      <span class="t ${screen === 'home' ? 'logo' : ''}">
+        ${TITLES[screen]}
+      </span>
+      <span style="width:44px"></span>
+    </header>
+    <main>
+      ${SCREENS[screen]()}
+    </main>
+    ${navigation()}
+    ${S.sheet ? bookingSheet() : ''}
+    ${S.toast ? `
+      <div class="toast" role="status">
+        ${esc(S.toast)}
+      </div>
+    ` : ''}
+  `;
+  $('main').scrollTop = oldScroll;
+}
+/* ========================================
+   17. EVENT HANDLING
+======================================== */
+$('#app').addEventListener('click', event => {
+  const element = event.target.closest('[data-a]');
+  if (!element) return;
+  const action = element.dataset.a;
+  const value = element.dataset.v;
+  switch (action) {
+    case 'go':
+      go(value);
+      break;
+    case 'set': {
+      const key = element.dataset.k;
+      S[key] = isNaN(value) ? value : Number(value);
+      draw();
+      break;
+    }
+    case 'kind':
+      S.kind = value;
+      draw();
+      break;
+    case 'day':
+      S.day = Number(value);
+      draw();
+      break;
+    case 'busy':
+      say('Tiden er optaget');
+      break;
+    case 'max':
+      say('Du har ingen reservationer tilbage');
+      break;
+    case 'pick':
+      S.slot = [S.day, Number(value)];
+      S.frac = 1;
+      S.open = false;
+      S.sheet = true;
+      draw();
+      break;
+    case 'close':
+      S.sheet = false;
+      draw();
+      break;
+    case 'frac':
+      S.frac = Number(value);
+      S.open = S.frac < 1;
+      draw();
+      break;
+    case 'open':
+      S.open = !S.open;
+      draw();
+      break;
+    case 'book': {
+      const [day, slot] = S.slot;
+      const machine = 1 + ((slot + day) % 3);
+      const shared = S.open && S.frac < 1;
+      const id = Date.now();
+      if (shared) {
+        S.posts.unshift({
+          id: id + 1,
+          kind: S.kind,
+          day,
+          slot,
+          m: machine,
+          title: 'Fælles vask',
+          host: 'Lars',
+          scope: SCOPE[S.scope],
+          cap: S.frac === .5 ? 2 : 3,
+          taken: 1,
+          req: false
+        });
+      }
+      S.bookings.push({
+        id,
+        kind: S.kind,
+        day,
+        slot,
+        machine,
+        shared,
+        people: 1
+      });
+      S.usage += 23 * S.frac;
+      S.hist.push([
+        DAYS[day].m + ' · ' + KN(S.kind) + ' ' + machine,
+        23 * S.frac
+      ]);
+      S.sheet = false;
+      S.screen = 'bookings';
+      if (shared) {
+        incoming(S.posts[0]);
+      }
+      say(KN(S.kind) + ' ' + machine + ' er nu reserveret');
+      break;
+    }
+    case 'cancel':
+      S.bookings = S.bookings.filter(b => b.id != value);
+      say('Reservation er nu slettet');
+      break;
+    case 'bshare': {
+      const booking = S.bookings.find(b => b.id == value);
+      if (!booking) break;
+      booking.shared = !booking.shared;
+      say(
+        booking.shared
+          ? 'Vasken er åben for andre'
+          : 'Deling lukket'
+      );
+      break;
+    }
+    case 'detail':
+      S.post = Number(value);
+      S.help = false;
+      go('detail');
+      break;
+    case 'req': {
+      const post = S.posts.find(p => p.id === S.post);
+      if (!post || post.req || post.taken >= post.cap) break;
+      post.req = true;
+      const joined = {
+        id: post.id,
+        title: post.title,
+        when: when(post.day, post.slot),
+        price: price(post),
+        ok: false
+      };
+      S.joined.push(joined);
+      say(post.host + ' får din anmodning');
+      setTimeout(() => {
+        if (!S.joined.includes(joined)) return;
+        joined.ok = true;
+        post.taken = Math.min(post.cap, post.taken + 1);
+        S.loads += 1 - 1 / post.taken;
+        say(post.host + ' har accepteret din anmodning');
+      }, 4000);
+      break;
+    }
+    case 'help':
+      S.help = !S.help;
+      draw();
+      break;
+    case 'friendform':
+      S.addFriend = !S.addFriend;
+      draw();
+      break;
+    case 'addfriend': {
+      const input = $('#friend-name');
+      const name = input && input.value.trim();
+      if (!name) {
+        say('Skriv et navn eller en e-mail');
+        break;
+      }
+      S.friends.push(name.slice(0, 24));
+      S.addFriend = false;
+      say('Invitation sendt til ' + name.slice(0, 24));
+      break;
+    }
+    case 'cslot':
+      S.slot = value.split(',').map(Number);
+      draw();
+      break;
+    case 'cap':
+      S.cap = Math.min(
+        6,
+        Math.max(2, S.cap + Number(value))
+      );
+      draw();
+      break;
+    case 'publish': {
+      const [day, slot] = S.slot;
+      S.posts.unshift({
+        id: Date.now(),
+        title: 'Fælles vask',
+        host: 'Lars',
+        day,
+        slot,
+        m: 3,
+        kind: 'wash',
+        scope: SCOPE[S.scope],
+        cap: S.cap,
+        taken: 1,
+        req: false
+      });
+      S.screen = 'shared';
+      incoming(S.posts[0]);
+      say('Din vask er slået op');
+      break;
+    }
+    case 'mach':
+      if (value == 2) {
+        S.post = 1;
+        go('detail');
+      } else if (value == 3) {
+        S.kind = 'dry';
+        go('reserve');
+      } else {
+        say('Maskinen er i gang');
+      }
+      break;
+    case 'room':
+      S.day = 0;
+      go('reserve');
+      break;
+    case 'acc': {
+      const request = S.incoming.find(r => r.id == value);
+      if (!request) break;
+      const post = S.posts.find(p => p.id === request.post);
+      S.incoming = S.incoming.filter(r => r.id != value);
+      if (post && post.taken < post.cap) {
+        post.taken++;
+        say(request.name + ' er med i din vask');
+      } else {
+        say('Vasken er fuld');
+      }
+      break;
+    }
+    case 'dec':
+      S.incoming = S.incoming.filter(r => r.id != value);
+      say('Anmodning afvist');
+      break;
+    case 'qb': {
+      const [day, slot] = value.split(',').map(Number);
+      S.kind = 'wash';
+      S.day = day;
+      S.slot = [day, slot];
+      S.frac = 1;
+      S.open = false;
+      S.screen = 'reserve';
+      S.sheet = true;
+      draw();
+      break;
+    }
+    case 'quick': {
+      const slot = freeSlot('wash');
+      if (!slot) break;
+      S.kind = 'wash';
+      S.day = slot[0];
+      S.slot = slot;
+      S.frac = 1;
+      S.open = false;
+      S.screen = 'reserve';
+      S.sheet = true;
+      draw();
+      break;
+    }
+  }
+  if (action !== 'go' &&
+      action !== 'pick' &&
+      action !== 'close' &&
+      action !== 'detail' &&
+      action !== 'book' &&
+      action !== 'qb' &&
+      action !== 'quick' &&
+      action !== 'busy' &&
+      action !== 'max' &&
+      action !== 'mach') {
+    draw();
+  }
+});
+/* ========================================
+   18. SIMULATED INCOMING REQUESTS
+======================================== */
+function incoming(post) {
+  setTimeout(() => {
+    if (post.taken >= post.cap) return;
+    S.incoming.push({
+      id: Date.now(),
+      post: post.id,
+      name: 'Jonas'
+    });
+    say('Jonas vil gerne hoppe med');
+  }, 5000);
+}
+/* ========================================
+   19. INITIALISE APP
+======================================== */
+draw();
+</script>
+</body>
+</html>
